@@ -1,0 +1,347 @@
+\documentclass[12pt,a4paper,UTF8]{ctexart}
+
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{setspace}
+\usepackage{caption}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{fancyhdr}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=blue,
+  pdftitle={基于 Criteo Uplift 数据集的广告投放因果效应分析},
+  pdfauthor={}
+}
+
+\graphicspath{{../outputs/figures/}}
+\setstretch{1.3}
+\captionsetup{font=small}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{项目研究报告}
+\fancyhead[R]{广告投放因果效应分析}
+\fancyfoot[C]{\thepage}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{2.8cm}
+  {\zihao{2}\textbf{项目研究报告}\par}
+  \vspace{1.6cm}
+  {\zihao{3}\textbf{基于 Criteo Uplift 数据集的广告投放因果效应分析}\par}
+  \vspace{2.2cm}
+  {\zihao{4}
+  \begin{tabular}{>{\raggedleft\arraybackslash}p{4cm}p{8cm}}
+    数据集： & Criteo Uplift Dataset \\
+    研究主题： & 广告投放的访问与转化增量效应 \\
+    姓名： & \underline{\hspace{5cm}} \\
+    学号： & \underline{\hspace{5cm}} \\
+    学院/专业： & \underline{\hspace{5cm}} \\
+    提交日期： & \today \\
+  \end{tabular}\par}
+  \vfill
+  {\large 复旦大学\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\begin{abstract}
+本报告研究数字广告投放是否真正带来访问和转化提升。使用的数据来自 Criteo uplift 数据集，样本量为 13,979,592。数据中同时包含实验分组变量 \texttt{treatment}、实际曝光变量 \texttt{exposure}、访问变量 \texttt{visit}、转化变量 \texttt{conversion}，以及 12 个匿名化前处理特征 \texttt{f0}--\texttt{f11}。这样的结构允许将“被分到广告组”和“实际看到广告”区分开来。
+
+全文采用两层估计。第一层直接把 \texttt{treatment} 视为处理分配变量，估计广告分配资格对访问率和转化率的意向处理效应。第二层考虑到实验组中只有一部分样本真正发生曝光，因此使用 \texttt{treatment} 作为 \texttt{exposure} 的工具变量，估计真实曝光的局部平均处理效应。除此之外，报告还做了随机化平衡检验、协变量调整回归、样本内两阶段估计和异质性分析。
+
+结果显示，广告分配资格使访问率提高 1.0342 个百分点，使转化率提高 0.1152 个百分点；进一步把执行不完全问题校正以后，真实广告曝光使访问率提高约 28.70 个百分点，使转化率提高约 3.20 个百分点。异质性分析表明，广告效应明显集中在高基线转化概率的人群上。整体来看，这份数据支持一个清楚的判断：广告本身具有正向增量效应，但平均效果并不能直接替代投放策略，真正重要的是触达效率和投放对象的选择。
+\end{abstract}
+
+\noindent\textbf{关键词：} 因果效应；广告投放；随机分配；工具变量；转化率；异质性
+
+\newpage
+
+\section{研究问题论证}
+
+这份报告关心的不是“谁更容易转化”这种纯预测问题，而是一个更基础的判断：广告到底有没有带来真实增量。之所以把问题这样提出来，是因为在投放场景里，表面上的相关性经常不可靠。被广告系统选中的人，本来就可能更活跃、更容易访问页面、也更容易完成转化。如果不把这种选择性剥开，简单比较“看过广告”和“没看过广告”的转化差异，很难说明差异究竟来自广告，还是来自样本本身就不同。
+
+这份数据的价值就在这里。它不只记录了最终结果，还把投放过程拆成了两个环节。第一个环节是 \texttt{treatment}，表示样本有没有被分到广告组；第二个环节是 \texttt{exposure}，表示样本是否真的看到了广告。这样的结构使得研究问题自然分成两步。
+
+第一步是：如果只看分组结果，被分到广告组会不会提高访问和转化。这一步回答的是“广告分配资格”的效应。它更接近平台侧的实验视角，也最容易和实际决策对接。第二步是：在实验组内部并非所有人都真正被曝光的情况下，广告曝光本身的因果效应到底有多大。这一步回答的是“真实处理”的效应，比第一步更接近广告内容或展示本身的影响。
+
+从业务角度看，这两个问题缺一不可。只有第一步，没有办法判断实验组整体表现的提升是否显著；只有第二步，又容易忽略执行层面的不完全触达。把两步分开，才能区分“广告本身有效”和“系统有没有把广告送出去”这两件事。也正因为如此，全文围绕以下两个核心问题展开：
+
+\begin{enumerate}
+  \item 被分到广告组以后，访问率和转化率是否显著提高？
+  \item 对那些因为实验分组才真正看到广告的样本而言，真实曝光带来的增量有多大？
+\end{enumerate}
+
+\section{数据与变量说明}
+
+\subsection{数据概况}
+
+原始文件为 \texttt{data/criteo-research-uplift-v2.1.csv.gz}。全量样本共有 13,979,592 条记录。对照组样本量为 2,096,937，实验组样本量为 11,882,655。样本规模足够大，因此主结果并不依赖小样本波动。
+
+\subsection{变量说明}
+
+报告中使用的变量分为三类。
+
+\begin{itemize}
+  \item 处理变量：\texttt{treatment}，表示样本是否被分到广告组。
+  \item 执行变量：\texttt{exposure}，表示样本是否真正发生广告曝光。
+  \item 结果变量：\texttt{visit} 和 \texttt{conversion}，分别表示访问和转化是否发生。
+\end{itemize}
+
+此外，还有一组前处理特征 \texttt{f0} 至 \texttt{f11}。这些特征是匿名化的，无法从业务语义上逐个解释，但它们可以统一当作前处理协变量使用。为了书写方便，记
+\[
+X_i=(f0_i,f1_i,\ldots,f11_i)'.
+\]
+
+这里特别需要说明 \texttt{exposure} 的位置。它不是普通协变量，而是处理执行过程的一部分。因此，在估计广告分配资格效应时，不会把 \texttt{exposure} 直接放到回归右边作为控制变量；否则相当于把一部分真实处理路径人为拿掉，估计对象就变了。
+
+\section{数据清洗与分析过程描述}
+
+\subsection{数据清洗}
+
+原始数据文件约为 3GB，因此分析时没有采用一次性整表读入的方式，而是分块读取。这样做一方面能够控制内存占用，另一方面也方便在全量样本上计算描述统计和主结果。清洗步骤如下：
+
+\begin{enumerate}
+  \item 只保留研究所需字段，即 \texttt{f0}--\texttt{f11}、\texttt{treatment}、\texttt{exposure}、\texttt{visit}、\texttt{conversion}；
+  \item 将二元变量转换为 \texttt{int8}，连续变量转换为 \texttt{float32}，降低读写成本；
+  \item 对全量样本逐块检查缺失值，结果显示所用字段均无缺失；
+  \item 不主动删除重复观测。原因是当前数据缺少用户 ID 和时间信息，无法确认重复值是否为真正的脏数据，它们也可能对应多次独立的广告机会。
+\end{enumerate}
+
+除此之外，我们还从全量样本中按固定比例抽取了一份分析样本，用于协变量调整回归、样本内两阶段估计以及异质性分析。这样做的目的不是替代全量分析，而是让后续模型估计更高效，同时保持结果可复现。
+
+\subsection{描述性统计}
+
+表 \ref{tab:group-summary} 给出了实验组与对照组的核心描述统计。
+
+\begin{table}[H]
+  \centering
+  \caption{实验组与对照组描述统计}
+  \label{tab:group-summary}
+  \begin{tabular}{lrrrr}
+    \toprule
+    组别 & 样本量 & visit rate & conversion rate & exposure rate \\
+    \midrule
+    对照组 & 2,096,937 & 0.038201 & 0.001938 & 0.000000 \\
+    实验组 & 11,882,655 & 0.048543 & 0.003089 & 0.036037 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+这里最重要的数字有两个。第一，对照组的曝光率为 0，说明不存在“控制组也看到广告”的情况；第二，实验组中真正被曝光的比例只有 3.6037\%。这意味着直接比较实验组和对照组，识别到的是广告分配资格的效应，而不是“看见广告”本身的效应。
+
+\subsection{分析步骤}
+
+整个分析过程按下面的顺序展开。
+
+\begin{enumerate}
+  \item 在全量样本上计算分组描述统计和主结果；
+  \item 计算 12 个前处理特征的标准化均值差，检查随机化平衡；
+  \item 在全量样本上估计广告分配资格的意向处理效应；
+  \item 使用 \texttt{treatment} 作为 \texttt{exposure} 的工具变量，估计真实曝光效应；
+  \item 在分析样本上加入协变量，估计调整后的线性概率模型与 2SLS 模型；
+  \item 根据对照组样本训练基线转化概率模型，再按预测风险分位组考察异质性。
+\end{enumerate}
+
+\section{识别策略与估计设定}
+
+\subsection{广告分配资格的效应}
+
+设 $Z_i=\texttt{treatment}_i$，$Y_i$ 表示结果变量。主结果的第一个估计对象是广告分配资格的意向处理效应：
+\begin{equation}
+ITT_Y = E[Y_i\mid Z_i=1]-E[Y_i\mid Z_i=0].
+\end{equation}
+
+把它写成回归式，就是最简单的线性概率模型：
+\begin{equation}
+Y_i=\alpha+\beta Z_i+\varepsilon_i.
+\end{equation}
+
+这里的 $\beta$ 就是实验组与对照组的均值差。由于分组是外生给定的，所以这个系数可以解释为“被分到广告组”带来的平均增量。
+
+\subsection{真实曝光的效应}
+
+仅有 ITT 还不够，因为实验组中并不是每个样本都真的发生曝光。为了识别真实曝光效应，记 $D_i=\texttt{exposure}_i$，并使用 $Z_i=\texttt{treatment}_i$ 作为工具变量。相应的 Wald 比率写成：
+\begin{equation}
+LATE_Y = \frac{E[Y_i\mid Z_i=1]-E[Y_i\mid Z_i=0]}{E[D_i\mid Z_i=1]-E[D_i\mid Z_i=0]}.
+\end{equation}
+
+如果采用两阶段写法，则为：
+\begin{align}
+D_i &= \pi_0+\pi_1 Z_i+X_i'\pi+\nu_i, \\
+Y_i &= \alpha+\beta \widehat{D}_i+X_i'\gamma+u_i.
+\end{align}
+
+第一阶段衡量实验分组对真实曝光的影响；第二阶段使用预测得到的曝光 $\widehat{D}_i$ 解释结果变量。这里的 $\beta$ 可以理解为：对那些因为实验分组才真正看到广告的样本而言，真实广告曝光带来的局部平均处理效应。
+
+\subsection{稳健性与异质性设定}
+
+为了看主结果是否对模型写法敏感，在分析样本上还估计了协变量调整后的线性概率模型：
+\begin{equation}
+Y_i=\alpha+\beta Z_i+X_i'\gamma+\varepsilon_i.
+\end{equation}
+
+同时也在同一份样本上重新估计 2SLS。异质性分析则先在对照组上训练基线转化概率模型，再把全部样本按预测风险分成 10 个分位组，分别估计每组的转化效应。
+
+\section{实证结果}
+
+\subsection{随机化平衡检验}
+
+在解释任何因果结果之前，先看实验组和对照组是否在前处理特征上可比。图 \ref{fig:balance} 展示了 12 个匿名化特征的绝对标准化均值差。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{balance_smd.png}
+  \caption{前处理特征的平衡检验}
+  \label{fig:balance}
+\end{figure}
+
+所有特征的绝对标准化差异都低于 0.1，最大值为 0.0488。也就是说，至少在可观测特征上，两组没有出现明显失衡。这为后面的均值差解释提供了基本前提。
+
+\subsection{广告分配资格的意向处理效应}
+
+表 \ref{tab:itt} 给出全量样本上的 ITT 估计。
+
+\begin{table}[H]
+  \centering
+  \caption{广告分配资格的 ITT 估计}
+  \label{tab:itt}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    结果变量 & 对照组均值 & 实验组均值 & ITT & 95\% 置信区间 & 相对提升 \\
+    \midrule
+    visit & 0.038201 & 0.048543 & 0.010342 & [0.010056, 0.010629] & 27.07\% \\
+    conversion & 0.001938 & 0.003089 & 0.001152 & [0.001085, 0.001219] & 59.45\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+这个结果很直接。被分到广告组以后，访问率平均提高 1.0342 个百分点，转化率平均提高 0.1152 个百分点。转化率的绝对增量虽然不大，但因为基线转化率本来就很低，所以相对提升已经接近 60\%。图 \ref{fig:effects} 左侧给出了这两个 ITT 的可视化结果。
+
+\subsection{真实曝光的局部平均处理效应}
+
+表 \ref{tab:late} 给出基于全量样本 reduced form 和 first stage 得到的真实曝光效应。
+
+\begin{table}[H]
+  \centering
+  \caption{真实曝光的 LATE 估计}
+  \label{tab:late}
+  \begin{tabular}{lrrrr}
+    \toprule
+    结果变量 & reduced form & first stage & LATE & 95\% 置信区间 \\
+    \midrule
+    visit & 0.010342 & 0.036037 & 0.286996 & [0.279112, 0.294880] \\
+    conversion & 0.001152 & 0.036037 & 0.031964 & [0.030100, 0.033828] \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+这里的 first stage 是 0.036037，说明进入实验组以后，真实曝光概率平均上升了 3.6037 个百分点。用 ITT 除以这个 first stage，得到的就是曝光本身的局部平均处理效应。结果表明，对那些因为实验分组而真正看到广告的样本，访问率平均提高约 28.70 个百分点，转化率平均提高约 3.20 个百分点。图 \ref{fig:effects} 右侧展示了对应结果。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.94\textwidth]{effect_estimates.png}
+  \caption{ITT 与 LATE 的估计结果}
+  \label{fig:effects}
+\end{figure}
+
+这一步很重要，因为它把“资格效应”和“曝光效应”分开了。前者告诉我们实验组整体有没有提升，后者告诉我们广告真正被看到以后，边际影响有多大。
+
+\subsection{协变量调整与样本内 2SLS}
+
+在约 100 万条分析样本上，加入协变量以后得到的线性概率模型结果如下：
+
+\begin{table}[H]
+  \centering
+  \caption{协变量调整后的 OLS 结果}
+  \label{tab:ols}
+  \begin{tabular}{lrrrr}
+    \toprule
+    结果变量 & 处理系数 & 标准误 & 95\% 置信区间 & $R^2$ \\
+    \midrule
+    visit & 0.007014 & 0.000474 & [0.006086, 0.007942] & 0.2788 \\
+    conversion & 0.001155 & 0.000116 & [0.000927, 0.001384] & 0.1108 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\texttt{conversion} 的处理系数为 0.001155，几乎和全量 ITT 的 0.001152 一致；\texttt{visit} 的系数虽然略小，但方向和显著性都没有变化。说明把前处理特征控制进去以后，主结论依然成立。
+
+在同一份样本上做两阶段估计，\texttt{conversion} 对应的曝光系数约为 0.0352，\texttt{visit} 对应的曝光系数约为 0.2140，方向与全量 Wald 估计一致，数量级也接近。第一阶段中 \texttt{treatment} 对 \texttt{exposure} 的 $F$ 统计量约为 18636.77，远高于常见阈值 10，因此这里不存在弱工具变量问题。
+
+\subsection{异质性结果}
+
+图 \ref{fig:hetero} 展示了按基线转化概率分位组计算的转化效应。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth]{heterogeneity_conversion.png}
+  \caption{按基线转化风险分位组划分的异质性结果}
+  \label{fig:hetero}
+\end{figure}
+
+这个图说明，广告效应并不是平均分布在所有样本上的。低风险分位的效应接近于 0，而高风险分位，尤其是第 10 分位，效果明显抬升，第 10 分位的 ITT 转化增量达到 0.007593，远高于总体平均值 0.001152。也就是说，广告预算的边际收益更集中在高潜力用户身上。
+
+\section{结果讨论}
+
+从结果本身看，最稳的一点是广告具有正向增量效应。这个判断并不是来自事后相关性，而是来自分组后的结果差异。只要看实验组和对照组的全量均值，访问和转化都同时上升，这说明“广告是否有效”这个问题已经有了比较明确的答案。
+
+第二个值得强调的地方是，广告系统里真正需要拆开看的，不只是“投没投”，还有“送没送到”。因为实验组只有 3.60\% 的样本真的被曝光，所以 ITT 一定会被稀释。把这一点校正以后，可以看到真实曝光对结果变量的影响比 ITT 大得多。这意味着如果系统后续还能在触达效率上做改进，总体效果未必已经到顶。
+
+第三个结论来自异质性分析。平均效应确实有用，但不能直接转成最优投放策略。图里的结果已经说明，不同人群对广告的响应强度差得很大。对于低潜力样本，广告几乎没有带来额外转化；而对于高潜力样本，边际收益明显更高。因此，真正有价值的下一步不是反复验证“广告是否有效”，而是把这种异质性进一步用于投放对象筛选。
+
+最后，从这份数据本身的结构看，它很适合做因果分析，但不适合过度解释机制。因为 \texttt{f0}--\texttt{f11} 都是匿名变量，我们能够识别出“谁更有响应”，却很难进一步解释“为什么这些人更有响应”。这会限制后续机制分析的深度，但不影响主效应识别。
+
+\section{局限性}
+
+这份报告有几处边界需要说明。
+
+\begin{enumerate}
+  \item 特征变量是匿名化的，不能做出更细的行为解释，因此报告可以识别效应大小，但很难说明效应背后的行为机制。
+  \item 数据中没有用户 ID 和时间维度，因此无法继续研究长期留存、复购或者广告效应的持续时间。
+  \item 工具变量的排除性假设不能从数据中直接检验，这里的解释依赖于一个前提：分组主要通过曝光路径影响结果。
+  \item 报告的重心放在效应识别上，还没有把这些估计结果进一步接到完整的个体化投放决策模型上。
+\end{enumerate}
+
+\section{小组分工}
+
+本项目按小组作业形式组织完成。小组整体共同完成研究问题讨论、变量设定、分析框架确定和最终结果复核；数据处理、模型估计、结果整理、图表生成与报告排版由组内协作完成。若在最终提交版本中需要列出成员姓名与对应职责，可在此基础上进一步补充为表格形式。
+
+\section{结论}
+
+整份分析可以概括成一句话：广告是有效的，但平均有效不等于投放策略已经最优。全量样本上的 ITT 结果说明，分到广告组以后，访问和转化都会提升；把执行不完全问题校正以后，真实曝光效应比 ITT 更强；再往下看，收益又集中在高潜力人群上。这三个结果放在一起，给出的结论是比较一致的：广告本身有增量，触达效率还有优化空间，人群选择比单纯扩大投放更关键。
+
+\appendix
+
+\section{主要输出文件}
+
+\begin{table}[H]
+  \centering
+  \caption{项目交付文件}
+  \begin{tabular}{>{\raggedright\arraybackslash}p{5.8cm}p{7.7cm}}
+    \toprule
+    文件/目录 & 说明 \\
+    \midrule
+    \shortstack[l]{\texttt{data/}\\\texttt{criteo-research-uplift-v2.1.csv.gz}} & 原始数据文件 \\
+    \texttt{src/run\_analysis.py} & 主分析脚本 \\
+    \texttt{outputs/summary.json} & 结果汇总文件 \\
+    \texttt{outputs/tables/} & 结果表格输出 \\
+    \texttt{outputs/figures/} & 图像输出 \\
+    \texttt{report/final\_report.tex} & 报告源文件 \\
+    \texttt{report/final\_report.pdf} & 编译后的 PDF 报告 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\end{document}

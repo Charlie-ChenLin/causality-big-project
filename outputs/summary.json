@@ -1,0 +1,354 @@
+{
+  "summary": {
+    "n_rows": 13979592,
+    "sample_n": 2097679,
+    "sample_frac": 0.15,
+    "missing_counts": {
+      "f0": 0,
+      "f1": 0,
+      "f2": 0,
+      "f3": 0,
+      "f4": 0,
+      "f5": 0,
+      "f6": 0,
+      "f7": 0,
+      "f8": 0,
+      "f9": 0,
+      "f10": 0,
+      "f11": 0,
+      "treatment": 0,
+      "conversion": 0,
+      "visit": 0,
+      "exposure": 0
+    },
+    "group_count": {
+      "0": 2096937,
+      "1": 11882655
+    },
+    "group_summary": [
+      {
+        "treatment_group": 0,
+        "n": 2096937,
+        "visit_rate": 0.03820095691954503,
+        "conversion_rate": 0.0019375880152813366,
+        "exposure_rate": 0.0
+      },
+      {
+        "treatment_group": 1,
+        "n": 11882655,
+        "visit_rate": 0.048543360048743316,
+        "conversion_rate": 0.0030894610674129645,
+        "exposure_rate": 0.036036727482199896
+      }
+    ],
+    "diff_in_means": [
+      {
+        "outcome": "visit",
+        "control_mean": 0.03820095691954503,
+        "treatment_mean": 0.048543360048743316,
+        "ate": 0.010342403129198284,
+        "relative_lift_pct": 27.073675539019614,
+        "se": 0.00014631642098864926,
+        "z_value": 70.68518392751429,
+        "p_value": 0.0,
+        "ci_low": 0.010055622944060531,
+        "ci_high": 0.010629183314336037
+      },
+      {
+        "outcome": "conversion",
+        "control_mean": 0.0019375880152813366,
+        "treatment_mean": 0.0030894610674129645,
+        "ate": 0.0011518730521316279,
+        "relative_lift_pct": 59.4488117725262,
+        "se": 3.437168357507502e-05,
+        "z_value": 33.51226743420042,
+        "p_value": 0.0,
+        "ci_low": 0.0010845045523244809,
+        "ci_high": 0.0012192415519387749
+      }
+    ],
+    "wald_iv": [
+      {
+        "outcome": "visit",
+        "reduced_form": 0.010342403129198284,
+        "first_stage": 0.036036727482199896,
+        "late": 0.28699618005843747,
+        "se": 0.004022446041356558,
+        "z_value": 71.34867120843934,
+        "p_value": 0.0,
+        "ci_low": 0.2791121858173786,
+        "ci_high": 0.2948801742994963
+      },
+      {
+        "outcome": "conversion",
+        "reduced_form": 0.0011518730521316279,
+        "first_stage": 0.036036727482199896,
+        "late": 0.031963863885825596,
+        "se": 0.0009510301857676622,
+        "z_value": 33.609725920554965,
+        "p_value": 0.0,
+        "ci_low": 0.03009984472172098,
+        "ci_high": 0.033827883049930216
+      }
+    ],
+    "max_abs_smd": 0.048836346705713435,
+    "balance_rows": [
+      {
+        "feature": "f0",
+        "control_mean": 19.651704598341983,
+        "treatment_mean": 19.614754927917357,
+        "standardized_mean_difference": -0.006865619336798282,
+        "abs_smd": 0.006865619336798282
+      },
+      {
+        "feature": "f1",
+        "control_mean": 10.067935192469877,
+        "treatment_mean": 10.070336468853249,
+        "standardized_mean_difference": 0.023994403722945996,
+        "abs_smd": 0.023994403722945996
+      },
+      {
+        "feature": "f2",
+        "control_mean": 8.448173251434486,
+        "treatment_mean": 8.446301724837399,
+        "standardized_mean_difference": -0.006240995423976336,
+        "abs_smd": 0.006240995423976336
+      },
+      {
+        "feature": "f3",
+        "control_mean": 4.232820957687828,
+        "treatment_mean": 4.169411640899902,
+        "standardized_mean_difference": -0.048836346705713435,
+        "abs_smd": 0.048836346705713435
+      },
+      {
+        "feature": "f4",
+        "control_mean": 10.33652566617022,
+        "treatment_mean": 10.339245221446188,
+        "standardized_mean_difference": 0.007965662983359377,
+        "abs_smd": 0.007965662983359377
+      },
+      {
+        "feature": "f5",
+        "control_mean": 4.039338647301743,
+        "treatment_mean": 4.0266023053079,
+        "standardized_mean_difference": -0.030556834647943315,
+        "abs_smd": 0.030556834647943315
+      },
+      {
+        "feature": "f6",
+        "control_mean": -3.9998797265488255,
+        "treatment_mean": -4.1827923926987065,
+        "standardized_mean_difference": -0.04044807442019347,
+        "abs_smd": 0.04044807442019347
+      },
+      {
+        "feature": "f7",
+        "control_mean": 5.080284340120637,
+        "treatment_mean": 5.105555333120273,
+        "standardized_mean_difference": 0.021269532872693647,
+        "abs_smd": 0.021269532872693647
+      },
+      {
+        "feature": "f8",
+        "control_mean": 3.9346517722432726,
+        "treatment_mean": 3.933391878647928,
+        "standardized_mean_difference": -0.022433338985930796,
+        "abs_smd": 0.022433338985930796
+      },
+      {
+        "feature": "f9",
+        "control_mean": 15.886252389523134,
+        "treatment_mean": 16.05258862254133,
+        "standardized_mean_difference": 0.024001061014581406,
+        "abs_smd": 0.024001061014581406
+      },
+      {
+        "feature": "f10",
+        "control_mean": 5.331898215658715,
+        "treatment_mean": 5.333659929290435,
+        "standardized_mean_difference": 0.01056346469642881,
+        "abs_smd": 0.01056346469642881
+      },
+      {
+        "feature": "f11",
+        "control_mean": -0.17086775002078694,
+        "treatment_mean": -0.17098480762494814,
+        "standardized_mean_difference": -0.005159528693418308,
+        "abs_smd": 0.005159528693418308
+      }
+    ]
+  },
+  "model_results": {
+    "regression_sample_n": 1000000,
+    "adjusted_ols": [
+      {
+        "outcome": "visit",
+        "coef_treatment": 0.0070143321966909195,
+        "se_treatment": 0.00047351802213775173,
+        "p_value_treatment": 1.2031385580496551e-49,
+        "ci_low": 0.006086253927270286,
+        "ci_high": 0.007942410466111553,
+        "n_obs": 1000000,
+        "r_squared": 0.27879435801923946
+      },
+      {
+        "outcome": "conversion",
+        "coef_treatment": 0.0011553577421542455,
+        "se_treatment": 0.00011642820018968036,
+        "p_value_treatment": 3.29508371328572e-23,
+        "ci_low": 0.0009271626629976525,
+        "ci_high": 0.0013835528213108385,
+        "n_obs": 1000000,
+        "r_squared": 0.11075859972808988
+      }
+    ],
+    "sample_iv2sls": [
+      {
+        "outcome": "visit",
+        "coef_exposure": 0.21396868650715406,
+        "se_exposure": 0.015008104022477587,
+        "p_value_exposure": 4.1049221246462545e-46,
+        "ci_low": 0.18455330754303306,
+        "ci_high": 0.24338406547127506,
+        "n_obs": 1000000
+      },
+      {
+        "outcome": "conversion",
+        "coef_exposure": 0.035243608595797636,
+        "se_exposure": 0.004270576974740555,
+        "p_value_exposure": 1.550956741325446e-16,
+        "ci_low": 0.026873421400979345,
+        "ci_high": 0.04361379579061593,
+        "n_obs": 1000000
+      }
+    ],
+    "first_stage": [
+      {
+        "coef_treatment": 0.03278205007804344,
+        "se_treatment": 0.0002401324213495828,
+        "p_value_treatment": 0.0,
+        "f_statistic_treatment": 18636.768847157018
+      }
+    ]
+  },
+  "heterogeneity": {
+    "heterogeneity_rows": [
+      {
+        "risk_decile": 1,
+        "n": 209769,
+        "treated_n": 177805,
+        "control_n": 31964,
+        "avg_baseline_score": 0.03504206330182906,
+        "treatment_mean": 5.6241388037456766e-05,
+        "control_mean": 3.128519584532599e-05,
+        "itt_conversion": 2.4956192192130777e-05
+      },
+      {
+        "risk_decile": 2,
+        "n": 209767,
+        "treated_n": 178149,
+        "control_n": 31618,
+        "avg_baseline_score": 0.04228125770288649,
+        "treatment_mean": 8.419918158395501e-05,
+        "control_mean": 6.325510784995888e-05,
+        "itt_conversion": 2.094407373399613e-05
+      },
+      {
+        "risk_decile": 3,
+        "n": 209768,
+        "treated_n": 178098,
+        "control_n": 31670,
+        "avg_baseline_score": 0.049017100785389,
+        "treatment_mean": 3.3689317117542026e-05,
+        "control_mean": 6.315124723713294e-05,
+        "itt_conversion": -2.9461930119590914e-05
+      },
+      {
+        "risk_decile": 4,
+        "n": 209768,
+        "treated_n": 177857,
+        "control_n": 31911,
+        "avg_baseline_score": 0.059144562159217984,
+        "treatment_mean": 8.433741713848767e-05,
+        "control_mean": 3.133715646642224e-05,
+        "itt_conversion": 5.300026067206543e-05
+      },
+      {
+        "risk_decile": 5,
+        "n": 209768,
+        "treated_n": 178068,
+        "control_n": 31700,
+        "avg_baseline_score": 0.07830784120539275,
+        "treatment_mean": 0.00024709661477637757,
+        "control_mean": 6.309148264984228e-05,
+        "itt_conversion": 0.0001840051321265353
+      },
+      {
+        "risk_decile": 6,
+        "n": 209767,
+        "treated_n": 177973,
+        "control_n": 31794,
+        "avg_baseline_score": 0.10868754050966757,
+        "treatment_mean": 0.00026970383148005597,
+        "control_mean": 0.0001572623765490344,
+        "itt_conversion": 0.00011244145493102155
+      },
+      {
+        "risk_decile": 7,
+        "n": 209768,
+        "treated_n": 177621,
+        "control_n": 32147,
+        "avg_baseline_score": 0.1311444078179197,
+        "treatment_mean": 0.0004109874395482516,
+        "control_mean": 0.00015553550875664913,
+        "itt_conversion": 0.0002554519307916025
+      },
+      {
+        "risk_decile": 8,
+        "n": 209768,
+        "treated_n": 178133,
+        "control_n": 31635,
+        "avg_baseline_score": 0.17659370277903857,
+        "treatment_mean": 0.0007241780018300933,
+        "control_mean": 0.0004109372530425162,
+        "itt_conversion": 0.0003132407487875771
+      },
+      {
+        "risk_decile": 9,
+        "n": 209768,
+        "treated_n": 178870,
+        "control_n": 30898,
+        "avg_baseline_score": 0.31506188208627256,
+        "treatment_mean": 0.0022194890143679767,
+        "control_mean": 0.0017476859343646838,
+        "itt_conversion": 0.00047180308000329286
+      },
+      {
+        "risk_decile": 10,
+        "n": 209768,
+        "treated_n": 180694,
+        "control_n": 29074,
+        "avg_baseline_score": 0.7487554349132904,
+        "treatment_mean": 0.025994222276334578,
+        "control_mean": 0.018401320767696225,
+        "itt_conversion": 0.007592901508638353
+      }
+    ],
+    "logistic_intercept": 1.602774348859093,
+    "logistic_coefficients": {
+      "f0": -0.09340666549667885,
+      "f1": 1.6660317845540842,
+      "f2": 0.007057218543018014,
+      "f3": 0.07289535057405568,
+      "f4": 0.8134613862339378,
+      "f5": 0.36960722686674125,
+      "f6": -0.07489051909037321,
+      "f7": 0.19789746601892355,
+      "f8": -8.830985991838103,
+      "f9": 0.07241389770639316,
+      "f10": 0.48977766369789555,
+      "f11": -5.229237396776096
+    }
+  }
+}
